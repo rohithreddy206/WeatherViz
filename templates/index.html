@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Weather Average Temperature</title>
+    <link href="https://fonts.googleapis.com/css?family=Roboto:400,700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Roboto', Arial, sans-serif;
+            background: #f4f7fa;
+            margin: 0;
+            padding: 0;
+        }
+        .container {
+            max-width: 900px;
+            margin: 40px auto;
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+            padding: 36px 32px 28px 32px;
+        }
+        h2 {
+            text-align: center;
+            color: #1976d2;
+            margin-bottom: 28px;
+            font-size: 2.2rem;
+            letter-spacing: 1px;
+        }
+        .card {
+            background: #f9fafb;
+            border-radius: 10px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.03);
+            padding: 24px 20px 18px 20px;
+            margin-bottom: 32px;
+            border: 1px solid #e3e8ee;
+        }
+        .section-title {
+            font-size: 1.15rem;
+            color: #1976d2;
+            font-weight: 700;
+            margin-bottom: 16px;
+            letter-spacing: 0.5px;
+        }
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+        .form-row {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+        }
+        label {
+            font-weight: 700;
+            color: #2a3b4c;
+            margin-bottom: 4px;
+            min-width: 110px;
+        }
+        input[type="date"], input[type="number"], input[type="file"] {
+            padding: 8px 10px;
+            border: 1px solid #cfd8dc;
+            border-radius: 5px;
+            font-size: 16px;
+            background: #fff;
+            width: 100%;
+        }
+        button {
+            background: #1976d2;
+            color: #fff;
+            border: none;
+            border-radius: 5px;
+            padding: 12px 18px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-top: 8px;
+        }
+        button:hover {
+            background: #1565c0;
+        }
+        #result {
+            margin-top: 18px;
+            text-align: center;
+            font-size: 18px;
+            color: #1976d2;
+            min-height: 24px;
+        }
+        .chart-container {
+            background: #fff;
+            border-radius: 8px;
+            padding: 18px 10px 10px 10px;
+            margin-top: 18px;
+            border: 1px solid #e3e8ee;
+        }
+        #extremesResult {
+            margin-top: 12px;
+            background: #e3f2fd;
+            border-radius: 6px;
+            padding: 10px 12px;
+            color: #2a3b4c;
+            font-size: 16px;
+        }
+        /* Table styles */
+        #dataTable {
+            width: 100%;
+            border-collapse: collapse;
+            background: #fff;
+            margin-top: 8px;
+        }
+        #dataTable th, #dataTable td {
+            border: 1px solid #e3e8ee;
+            padding: 7px 10px;
+            text-align: left;
+            font-size: 15px;
+        }
+        #dataTable th {
+            background: #e3f2fd;
+            color: #1976d2;
+            font-weight: 700;
+        }
+        #dataTable tr:nth-child(even) {
+            background: #f7fbff;
+        }
+        #pagination {
+            margin-top: 10px;
+            text-align: center;
+        }
+        #pagination button {
+            margin: 0 2px;
+            padding: 6px 12px;
+            font-size: 14px;
+            border-radius: 4px;
+            background: #e3f2fd;
+            color: #1976d2;
+            border: 1px solid #b3d6f6;
+        }
+        #pagination button:disabled {
+            background: #f4f7fa;
+            color: #b0b0b0;
+            border: 1px solid #e3e8ee;
+        }
+        /* Responsive */
+        @media (max-width: 900px) {
+            .container {
+                margin: 10px;
+                padding: 12px 4px 10px 4px;
+            }
+            .form-row {
+                flex-direction: column;
+                gap: 6px;
+            }
+            .card {
+                padding: 12px 6px 10px 6px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Weather Data Explorer</h2>
+
+        <div class="card">
+            <div class="section-title">Upload New Weather CSV</div>
+            <form id="uploadForm" enctype="multipart/form-data" style="margin-bottom:18px;">
+                <input type="file" id="csvFile" accept=".csv" required>
+                <button type="submit">Upload CSV</button>
+            </form>
+            <div id="uploadResult" style="color:#1976d2;font-size:15px;"></div>
+        </div>
+
+        <div class="card" id="tableSection">
+            <div class="section-title">CSV Data Table</div>
+            <form id="tableFilterForm" style="display:flex;gap:12px;align-items:center;margin-bottom:10px;">
+                <label for="table_start_date" style="min-width:unset;">Start Date</label>
+                <input type="date" id="table_start_date">
+                <label for="table_end_date" style="min-width:unset;">End Date</label>
+                <input type="date" id="table_end_date">
+                <button type="submit">Filter</button>
+            </form>
+            <div style="overflow-x:auto; max-height:350px;">
+                <table id="dataTable">
+                    <thead id="dataTableHead"></thead>
+                    <tbody id="dataTableBody"></tbody>
+                </table>
+            </div>
+            <div id="pagination"></div>
+        </div>
+
+        <div class="card">
+            <div class="section-title">Average Temperature (Date Range)</div>
+            <form id="tempForm">
+                <div class="form-row">
+                    <label for="start_date">Start Date</label>
+                    <input type="date" id="start_date" required>
+                </div>
+                <div class="form-row">
+                    <label for="end_date">End Date</label>
+                    <input type="date" id="end_date" required>
+                </div>
+                <div class="form-row" style="gap:10px;">
+                    <button type="submit">Get Average</button>
+                    <button type="button" id="exportBtn">Export CSV</button>
+                </div>
+            </form>
+            <div id="result"></div>
+        </div>
+
+        <div class="card">
+            <div class="section-title">Day-wise Average Temperature</div>
+            <div class="chart-container">
+                <canvas id="tempChart"></canvas>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="section-title">Pie Chart: Days Above/Below Threshold</div>
+            <div class="form-row" style="gap:10px;">
+                <label for="pie_temp">Threshold (°):</label>
+                <input type="number" id="pie_temp" value="40" step="any" style="width:90px;">
+                <button type="button" id="pieBtn">Show Pie Chart</button>
+            </div>
+            <div class="chart-container">
+                <canvas id="pieChart"></canvas>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="section-title">Hottest/Coldest Month & Day</div>
+            <button type="button" id="extremesBtn">Show Extremes</button>
+            <div id="extremesResult"></div>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="/static/app.js"></script>
+</body>
+</html>
